@@ -411,6 +411,8 @@ typedef enum PX4_SOC_ARCH_ID_t {
 	PX4_SOC_ARCH_ID_ERBIUM         =  0x000A,
 	PX4_SOC_ARCH_ID_NXPIMX95       =  0x000B,
 
+	PX4_SOC_ARCH_ID_STM32N6        =  0x000C,
+
 	PX4_SOC_ARCH_ID_EAGLE          =  0x1001,
 	PX4_SOC_ARCH_ID_QURT           =  0x1002,
 

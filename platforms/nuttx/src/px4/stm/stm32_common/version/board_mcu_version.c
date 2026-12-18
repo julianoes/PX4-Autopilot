@@ -79,6 +79,17 @@ enum MCU_REV {
 
 int board_mcu_version(char *rev, const char **revstr, const char **errata)
 {
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+	// The DBGMCU device ID code reads as 0 on this chip
+	*revstr = "STM32N6xx";
+	*rev = '?';
+
+	if (errata) {
+		*errata = NULL;
+	}
+
+	return 0;
+#else
 	uint32_t abc = getreg32(STM32_DEBUGMCU_BASE);
 
 	int32_t chip_version = abc & DEVID_MASK;
@@ -182,4 +193,5 @@ int board_mcu_version(char *rev, const char **revstr, const char **errata)
 	}
 
 	return revid;
+#endif // CONFIG_ARCH_CHIP_STM32N6
 }

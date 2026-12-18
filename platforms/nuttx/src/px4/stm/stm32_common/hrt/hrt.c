@@ -426,6 +426,12 @@ hrt_tim_init(void)
 	/* clock/power on our timer */
 	modifyreg32(HRT_TIMER_POWER_REG, 0, HRT_TIMER_POWER_BIT);
 
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+	/* keep the timer clocked while the CPU sleeps in WFI */
+	putreg32(RCC_APB1LLPENR_ALLTIM, STM32_RCC_APB1LLPENSR);
+	putreg32(RCC_APB2LPENR_ALLTIM, STM32_RCC_APB2LPENSR);
+#endif
+
 	/* disable and configure the timer */
 	rCR1 = 0;
 	rCR2 = 0;

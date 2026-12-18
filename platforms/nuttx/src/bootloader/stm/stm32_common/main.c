@@ -8,12 +8,16 @@
 
 #include "hw_config.h"
 
+#if !defined(CONFIG_ARCH_CHIP_STM32N6)
 #include <stm32_flash.h>
+#endif
 #include <stm32_pwr.h>
 #include <stm32_rtc.h>
 #include <stm32_rcc.h>
 #include <nvic.h>
+#include <nuttx/cache.h>
 #include <nuttx/progmem.h>
+#include <string.h>
 #include <lib/systick.h>
 #include <lib/flash_cache.h>
 
@@ -24,6 +28,17 @@
 #include "ecc_scrub.h"
 #endif
 
+
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+#define STM32_DEBUGMCU_BASE STM32_DBGMCU_BASE
+
+static void stm32_pwr_initbkp(bool writable)
+{
+	/* the backup registers are clocked with the RTC interface */
+	putreg32(RCC_APB4LENR_RTCAPBEN, STM32_RCC_APB4LENSR);
+	stm32_pwr_enablebkp(writable);
+}
+#endif
 
 #define MK_GPIO_INPUT(def) (((def) & (GPIO_PORT_MASK | GPIO_PIN_MASK)) | (GPIO_INPUT))
 
@@ -86,7 +101,11 @@ const mcu_rev_t silicon_revs[] = {
 # error "APP_RESERVATION_SIZE must be greater than 0 if FLASH_BASED_PARAMS is defined"
 #endif
 
-#define APP_SIZE_MAX			(BOARD_FLASH_SIZE - (BOOTLOADER_RESERVATION_SIZE + APP_RESERVATION_SIZE))
+#if defined(BOARD_EXTF_APP)
+# define APP_SIZE_MAX			0 /* no internal flash */
+#else
+# define APP_SIZE_MAX			(BOARD_FLASH_SIZE - (BOOTLOADER_RESERVATION_SIZE + APP_RESERVATION_SIZE))
+#endif
 
 
 /* context passed to cinit */
@@ -367,10 +386,12 @@ board_deinit(void)
 
 
 
+#if !defined(CONFIG_ARCH_CHIP_STM32N6)
 	/* Clear any RSTR set above and disable the AHB peripheral clocks */
 
 	putreg32(0, STM32_RCC_AHB1RSTR);
 	putreg32(0, STM32_RCC_AHB1ENR);
+#endif
 }
 
 inline void arch_systic_init(void)
@@ -417,6 +438,7 @@ clock_init(void)
 void
 clock_deinit(void)
 {
+#if !defined(CONFIG_ARCH_CHIP_STM32N6) /* NuttX reconfigures a running clock tree on the N6 */
 	uint32_t regval;
 
 	/* Enable internal high-speed oscillator. */
@@ -444,8 +466,10 @@ clock_deinit(void)
 	regval  = getreg32(STM32_RCC_CR);
 	regval  &= ~(RCC_CR_HSEBYP);
 	putreg32(regval, STM32_RCC_CR);
-
+#endif
 }
+
+#if !defined(CONFIG_ARCH_CHIP_STM32N6) /* see stm32n6/flash.c */
 
 void arch_flash_lock(void)
 {
@@ -463,11 +487,6 @@ void arch_flash_unlock(void)
 ssize_t arch_flash_write(uintptr_t address, const void *buffer, size_t buflen)
 {
 	return up_progmem_write(address, buffer, buflen);
-}
-
-inline void arch_setvtor(const uint32_t *address)
-{
-	putreg32((uint32_t)address, NVIC_VECTAB);
 }
 
 /* the chip code may provide its own sector size (see stm32h7/ecc_scrub.h) */
@@ -515,6 +534,12 @@ uint32_t flash_func_read_word(uintptr_t address)
 
 }
 
+#endif // !CONFIG_ARCH_CHIP_STM32N6
+
+inline void arch_setvtor(const uint32_t *address)
+{
+	putreg32((uint32_t)address, NVIC_VECTAB);
+}
 
 uint32_t
 flash_func_read_otp(uintptr_t address)
@@ -529,6 +554,13 @@ uint32_t get_mcu_id(void)
 
 int get_mcu_desc(int max, uint8_t *revstr)
 {
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+	/* DBGMCU does not expose the device ID */
+	static const char desc[] = "STM32N6xx,?";
+	const int len = (max < (int)sizeof(desc) - 1) ? max : (int)sizeof(desc) - 1;
+	memcpy(revstr, desc, len);
+	return len;
+#else
 	uint32_t idcode = (*(uint32_t *) STM32_DEBUGMCU_BASE);
 	int32_t mcuid = idcode & DEVID_MASK;
 	mcu_rev_e revid = (idcode & REVID_MASK) >> 16;
@@ -564,6 +596,7 @@ int get_mcu_desc(int max, uint8_t *revstr)
 	}
 
 	return  strp - revstr;
+#endif
 }
 
 
@@ -648,6 +681,19 @@ arch_do_jump(const uint32_t *app_base)
 	uint32_t entrypoint = app_base[1];
 
 	uint32_t scratch;
+
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+	/* The app was just written to RAM through the D-cache, and replaces what
+	 * the I-cache might still hold for these addresses. */
+	up_disable_dcache();
+	up_disable_icache();
+
+	/* the app sets up its own stacks */
+	asm volatile(
+		"msr msplim, %0 \n"
+		"msr psplim, %0 \n"
+		: : "r"(0));
+#endif
 
 	/* NuttX 12.12 runs thread mode on the PSP (arm_initialize_stack(), enabled
 	 * whenever CONFIG_ARCH_INTERRUPTSTACK > 7). The application expects to start
@@ -768,6 +814,15 @@ bootloader_main(int argc, char *argv[])
 		try_boot = false;
 	}
 
+#endif
+
+#if defined(BOARD_BOOTLOADER_WAIT_FOR_HOST)
+	/* This board has no USB to signal that a host is present, and no break
+	 * detection, so nothing above would hold us in the bootloader. Always
+	 * enter it and wait for the timeout, to give the host a window to flash
+	 * on every boot. If the host syncs, the timeout is set to 0 and we stay.
+	 */
+	try_boot = false;
 #endif
 
 	/* Try to boot the app if we think we should just go straight there */

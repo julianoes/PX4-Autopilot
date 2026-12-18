@@ -340,6 +340,17 @@ jump_to_app()
 	const uint32_t *app_base = (const uint32_t *)APP_LOAD_ADDRESS;
 	const uint32_t *vec_base = (const uint32_t *)((const uint32_t)app_base + APP_VECTOR_OFFSET);
 
+#if defined(BOARD_EXTF_APP)
+	const uint32_t app_size_max = board_info.extf_size;
+
+	if (!board_extf_load_app()) {
+		return;
+	}
+
+#else
+	const uint32_t app_size_max = board_info.fw_size;
+#endif
+
 	/*
 	 * We refuse to program the first word of the app until the upload is marked
 	 * complete by the host.  So if it's not 0xffffffff, we should try booting it.
@@ -459,7 +470,7 @@ jump_to_app()
 		return;
 	}
 
-	if (app_base[APP_VECTOR_OFFSET_WORDS + 1] >= (APP_LOAD_ADDRESS + board_info.fw_size)) {
+	if (app_base[APP_VECTOR_OFFSET_WORDS + 1] >= (APP_LOAD_ADDRESS + app_size_max)) {
 		return;
 	}
 
@@ -484,7 +495,7 @@ jump_to_app()
 	/* deinitialise the board */
 	board_deinit();
 
-#if defined(BOARD_HAS_EXTF)
+#if defined(BOARD_HAS_EXTF) && !defined(BOARD_EXTF_APP)
 	/* put the external flash into memory-mapped mode so the app can execute
 	 * and read from it (e.g. romfs / mavlink) at its mapped address */
 	board_extf_enable_xip();
@@ -1362,6 +1373,14 @@ bootloader(unsigned timeout)
 				// revert in case the flash was bad...
 				first_word = 0xffffffff;
 			}
+
+#if defined(BOARD_EXTF_APP)
+
+			if (!board_extf_commit_app()) {
+				goto cmd_fail;
+			}
+
+#endif
 
 			// send a sync and wait for it to be collected
 			sync_response();

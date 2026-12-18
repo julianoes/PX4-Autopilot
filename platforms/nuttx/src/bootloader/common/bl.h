@@ -135,6 +135,14 @@ extern bool extf_func_is_busy(void);                                          /*
 extern bool extf_func_program(uintptr_t offset, const uint8_t *buffer, unsigned length); /* blocking program of a chunk */
 extern uint32_t extf_func_read_word(uintptr_t offset);                        /* read one 32-bit word */
 
+/* Only used when BOARD_EXTF_APP is defined: the chip has no internal flash, so
+ * the whole application is in the external flash and runs from RAM. */
+struct mtd_dev_s;
+extern struct mtd_dev_s *board_extf_mtd_initialize(void);                     /* board code: bring up the external flash */
+extern bool board_extf_commit_app(
+	void);                                      /* make an uploaded app bootable, after the host verified it */
+extern bool board_extf_load_app(void);                                        /* copy the app to APP_LOAD_ADDRESS, false if there is none */
+
 extern void arch_flash_lock(void);
 extern void arch_flash_unlock(void);
 extern void arch_setvtor(const uint32_t *address);

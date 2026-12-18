@@ -78,6 +78,11 @@ int board_configure_reset(reset_mode_e mode, uint32_t arg)
 
 	if (mode < arraySize(modes)) {
 
+#if defined(CONFIG_ARCH_CHIP_STM32N6)
+		/* the backup registers are clocked with the RTC interface */
+		putreg32(RCC_APB4LENR_RTCAPBEN, STM32_RCC_APB4LENSR);
+#endif
+
 		stm32_pwr_enablebkp(true);
 
 		arg = mode == BOARD_RESET_MODE_CAN_BL ? arg & ~0xff : 0;

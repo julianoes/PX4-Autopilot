@@ -103,6 +103,12 @@ menu "Toolchain"
         help
             flag to enable constrained flash options (eg limit init script status text)
 
+    config BOARD_EXTFLASH_APP
+        bool "Application in external flash"
+        help
+            The chip has no internal flash. Package the firmware as the external
+            flash image, the bootloader loads it into RAM.
+
     config BOARD_NO_HELP
         bool "No help"
         help

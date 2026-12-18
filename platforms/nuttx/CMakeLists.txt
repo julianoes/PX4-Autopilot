@@ -535,6 +535,12 @@ if (TARGET parameters_xml AND TARGET airframes_xml AND EXISTS ${PX4_SOURCE_DIR}/
 		endif()
 	endif()
 
+	if(CONFIG_BOARD_EXTFLASH_APP)
+		set(_mkfw_image_arg --extflash_image)
+	else()
+		set(_mkfw_image_arg --image)
+	endif()
+
 	add_custom_command(
 		OUTPUT ${fw_package}
 		COMMAND
@@ -544,7 +550,7 @@ if (TARGET parameters_xml AND TARGET airframes_xml AND EXISTS ${PX4_SOURCE_DIR}/
 				--parameter_xml ${PX4_BINARY_DIR}/parameters.xml
 				--airframe_xml ${PX4_BINARY_DIR}/airframes.xml
 				${_mkfw_signed_flag}
-				--image ${_mkfw_image} > ${fw_package}
+				${_mkfw_image_arg} ${_mkfw_image} > ${fw_package}
 		DEPENDS
 			${PX4_BINARY_DIR}/${PX4_CONFIG}.bin
 			${_mkfw_extra_depends}
@@ -583,9 +589,21 @@ endif()
 # below) assume the STM32 flash base, so other chips do not emit one.
 if(("${PX4_BOARD_LABEL}" STREQUAL "bootloader") OR
    (("${PX4_BOARD_LABEL}" STREQUAL "canbootloader") AND ("${PX4_CHIP_MANUFACTURER}" STREQUAL "stm")))
+	set(_bootloader_post_command)
+
+	if(CONFIG_ARCH_CHIP_STM32N6)
+		# the boot ROM only starts an image with its header
+		set(_bootloader_post_command
+			COMMAND ${PYTHON_EXECUTABLE} ${PX4_SOURCE_DIR}/Tools/stm32n6_boot_image.py
+				${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin
+				${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin
+		)
+	endif()
+
 	add_custom_command(OUTPUT ${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin
 		COMMAND ${CMAKE_COMMAND} -E make_directory ${PX4_BOARD_DIR}/extras
 		COMMAND ${CMAKE_OBJCOPY} -O binary ${PX4_BINARY_DIR_REL}/${FW_NAME} ${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin
+		${_bootloader_post_command}
 		DEPENDS px4
 	)
 	add_custom_target(px4_bootloader_keep ALL DEPENDS ${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin)

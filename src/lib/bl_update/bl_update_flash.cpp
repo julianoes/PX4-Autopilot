@@ -54,6 +54,7 @@
 #endif
 
 #if defined(CONFIG_ARCH_CHIP_STM32H7)
+#  include <stm32_flash.h>
 #  define BL_FILE_SIZE_LIMIT	128*1024
 #  define STM_RAM_BASE        STM32_AXISRAM_BASE
 #  define PAGE_SIZE_MATTERS   1
@@ -94,7 +95,11 @@ static Result write_flash(const uint8_t *buf, size_t image_size)
 	watchdog_pet();
 
 	/* re-lock the flash control register */
+#if defined(CONFIG_ARCH_CHIP_STM32H7)
+	stm32_flash_lock(PX4_FLASH_BASE);
+#else
 	stm32_flash_lock();
+#endif
 
 	sched_unlock();
 

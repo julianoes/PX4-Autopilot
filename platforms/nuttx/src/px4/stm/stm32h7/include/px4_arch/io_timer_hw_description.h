@@ -143,7 +143,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM1_BASE;
 		ret.clock_register = STM32_RCC_APB2ENR;
 		ret.clock_bit = RCC_APB2ENR_TIM1EN;
-		ret.clock_freq = STM32_APB2_TIM1_CLKIN;
+		ret.clock_freq = STM32_TIM1_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIMCC;
 #ifdef CONFIG_STM32_TIM1
 		nuttx_config_timer_enabled = true;
@@ -154,7 +154,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM2_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM2EN;
-		ret.clock_freq = STM32_APB1_TIM2_CLKIN;
+		ret.clock_freq = STM32_TIM2_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM2;
 #ifdef CONFIG_STM32_TIM2
 		nuttx_config_timer_enabled = true;
@@ -165,7 +165,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM3_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM3EN;
-		ret.clock_freq = STM32_APB1_TIM3_CLKIN;
+		ret.clock_freq = STM32_TIM3_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM3;
 #ifdef CONFIG_STM32_TIM3
 		nuttx_config_timer_enabled = true;
@@ -176,7 +176,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM4_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM4EN;
-		ret.clock_freq = STM32_APB1_TIM4_CLKIN;
+		ret.clock_freq = STM32_TIM4_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM4;
 #ifdef CONFIG_STM32_TIM4
 		nuttx_config_timer_enabled = true;
@@ -187,7 +187,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM5_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM5EN;
-		ret.clock_freq = STM32_APB1_TIM5_CLKIN;
+		ret.clock_freq = STM32_TIM5_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM5;
 #ifdef CONFIG_STM32_TIM5
 		nuttx_config_timer_enabled = true;
@@ -198,7 +198,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM6_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM6EN;
-		ret.clock_freq = STM32_APB1_TIM6_CLKIN;
+		ret.clock_freq = STM32_TIM6_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM6;
 #ifdef CONFIG_STM32_TIM6
 		nuttx_config_timer_enabled = true;
@@ -209,7 +209,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM7_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM7EN;
-		ret.clock_freq = STM32_APB1_TIM7_CLKIN;
+		ret.clock_freq = STM32_TIM7_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM7;
 #ifdef CONFIG_STM32_TIM7
 		nuttx_config_timer_enabled = true;
@@ -220,7 +220,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM8_BASE;
 		ret.clock_register = STM32_RCC_APB2ENR;
 		ret.clock_bit = RCC_APB2ENR_TIM8EN;
-		ret.clock_freq = STM32_APB2_TIM8_CLKIN;
+		ret.clock_freq = STM32_TIM8_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM8CC;
 #ifdef CONFIG_STM32_TIM8
 		nuttx_config_timer_enabled = true;
@@ -237,7 +237,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM12_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM12EN;
-		ret.clock_freq = STM32_APB1_TIM12_CLKIN;
+		ret.clock_freq = STM32_TIM12_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM12;
 #ifdef CONFIG_STM32_TIM12
 		nuttx_config_timer_enabled = true;
@@ -248,7 +248,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM13_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM13EN;
-		ret.clock_freq = STM32_APB1_TIM13_CLKIN;
+		ret.clock_freq = STM32_TIM13_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM13;
 #ifdef CONFIG_STM32_TIM13
 		nuttx_config_timer_enabled = true;
@@ -259,7 +259,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM14_BASE;
 		ret.clock_register = STM32_RCC_APB1LENR;
 		ret.clock_bit = RCC_APB1LENR_TIM14EN;
-		ret.clock_freq = STM32_APB1_TIM14_CLKIN;
+		ret.clock_freq = STM32_TIM14_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM14;
 #ifdef CONFIG_STM32_TIM14
 		nuttx_config_timer_enabled = true;
@@ -270,7 +270,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM15_BASE;
 		ret.clock_register = STM32_RCC_APB2ENR;
 		ret.clock_bit = RCC_APB2ENR_TIM15EN;
-		ret.clock_freq = STM32_APB2_TIM15_CLKIN;
+		ret.clock_freq = STM32_TIM15_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM15;
 #ifdef CONFIG_STM32_TIM15
 		nuttx_config_timer_enabled = true;
@@ -281,7 +281,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM16_BASE;
 		ret.clock_register = STM32_RCC_APB2ENR;
 		ret.clock_bit = RCC_APB2ENR_TIM16EN;
-		ret.clock_freq = STM32_APB2_TIM16_CLKIN;
+		ret.clock_freq = STM32_TIM16_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM16;
 #ifdef CONFIG_STM32_TIM16
 		nuttx_config_timer_enabled = true;
@@ -292,7 +292,7 @@ static inline constexpr io_timers_t initIOTimer(Timer::Timer timer, DMA dma = {}
 		ret.base = STM32_TIM17_BASE;
 		ret.clock_register = STM32_RCC_APB2ENR;
 		ret.clock_bit = RCC_APB2ENR_TIM17EN;
-		ret.clock_freq = STM32_APB2_TIM17_CLKIN;
+		ret.clock_freq = STM32_TIM17_CLKIN;
 		ret.vectorno =  STM32_IRQ_TIM17;
 #ifdef CONFIG_STM32_TIM17
 		nuttx_config_timer_enabled = true;

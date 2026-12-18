@@ -35,20 +35,10 @@
 
 // Force-included into every C++ translation unit built with -nostdinc++.
 //
-// NuttX's <cstdlib> only re-exports the C int abs(int) into std, and its <cmath>
-// adds no abs overloads, so abs(double) silently truncates through int on every
-// NuttX target while the same source is correct under libstdc++. These are the
-// overloads libstdc++ provides. The using-declaration is repeated here because
-// <cstdlib>'s own `using ::abs;` may already have run (visibility.h is
-// force-included first) and only carries the overloads visible at that point.
+// NuttX provides the floating point and long overloads of abs only as std::abs, so
+// an unqualified abs(double) silently truncates through the C int abs(int), while the
+// same source is correct under libstdc++. Make the overloads available globally.
 
-constexpr float abs(float x) { return __builtin_fabsf(x); }
-constexpr double abs(double x) { return __builtin_fabs(x); }
-constexpr long double abs(long double x) { return __builtin_fabsl(x); }
-constexpr long abs(long x) { return __builtin_labs(x); }
-constexpr long long abs(long long x) { return __builtin_llabs(x); }
+#include <nuttx/std_abs.h>
 
-namespace std
-{
-using ::abs;
-}
+using std::abs;

@@ -965,9 +965,9 @@ bool IridiumSBD::is_modem_responsive(void)
 	}
 }
 
-pollevent_t IridiumSBD::poll_state(struct file *filp)
+px4_pollevent_t IridiumSBD::poll_state(struct file *filp)
 {
-	pollevent_t pollstate = 0;
+	px4_pollevent_t pollstate = 0;
 
 	if (_rx_msg_read_idx < _rx_msg_end_idx) {
 		pollstate |= POLLIN;

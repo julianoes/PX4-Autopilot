@@ -344,7 +344,7 @@ uORB::DeviceNode::poll_state(cdev::file_t *filp)
 }
 
 void
-uORB::DeviceNode::poll_notify_one(px4_pollfd_struct_t *fds, px4_pollevent_t events)
+uORB::DeviceNode::poll_notify_one(px4_poll_waiter_t *fds, px4_pollevent_t events)
 {
 	// If the topic looks updated to the subscriber, go ahead and notify them.
 	if (filp_to_subscription((cdev::file_t *)fds->priv)->updated()) {

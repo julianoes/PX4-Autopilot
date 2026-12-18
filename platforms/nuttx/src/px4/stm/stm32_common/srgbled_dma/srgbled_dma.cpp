@@ -108,7 +108,7 @@
 
 #if S_RGB_LED_TIMER == 1
 # define S_RGB_LED_BASE                STM32_TIM1_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM1_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM1_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM1EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM1)
@@ -116,7 +116,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 2
 # define S_RGB_LED_BASE                STM32_TIM2_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM2_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM2_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM2EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM2)
@@ -124,7 +124,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 3
 # define S_RGB_LED_BASE                STM32_TIM3_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM3_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM3_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM3EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM3)
@@ -132,7 +132,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 4
 # define S_RGB_LED_BASE                STM32_TIM4_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM4_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM4_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM4EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM4)
@@ -140,7 +140,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 5
 # define S_RGB_LED_BASE                STM32_TIM5_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM5_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM5_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM5EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM5)
@@ -148,7 +148,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 8
 # define S_RGB_LED_BASE                STM32_TIM8_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM8_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM8_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM8EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM8)
@@ -156,7 +156,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 9
 # define S_RGB_LED_BASE                STM32_TIM9_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM9_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM9_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM9EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM9)
@@ -164,7 +164,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 10
 # define S_RGB_LED_BASE                STM32_TIM10_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM10_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM10_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM10EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM10)
@@ -172,7 +172,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 11
 # define S_RGB_LED_BASE                STM32_TIM11_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM11_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM11_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM11EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM11)
@@ -180,7 +180,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 12
 # define S_RGB_LED_BASE                STM32_TIM12_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM12_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM12_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM12EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM12)
@@ -188,7 +188,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 13
 # define S_RGB_LED_BASE                STM32_TIM13_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM13_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM13_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM13EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM13)
@@ -196,7 +196,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 14
 # define S_RGB_LED_BASE                STM32_TIM14_BASE
-# define S_RGB_LED_CLOCK               STM32_APB1_TIM14_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM14_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB1ENR_TIM14EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB1ENR
 # if defined(CONFIG_STM32_TIM14)
@@ -204,7 +204,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 15
 # define S_RGB_LED_BASE                STM32_TIM15_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM15_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM15_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM15EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM15)
@@ -212,7 +212,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 16
 # define S_RGB_LED_BASE                STM32_TIM16_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM16_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM16_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM16EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM16)
@@ -220,7 +220,7 @@
 # endif
 #elif S_RGB_LED_TIMER == 17
 # define S_RGB_LED_BASE                STM32_TIM17_BASE
-# define S_RGB_LED_CLOCK               STM32_APB2_TIM17_CLKIN
+# define S_RGB_LED_CLOCK               STM32_TIM17_CLKIN
 # define S_RGB_LED_CLOCK_ENABLE        RCC_APB2ENR_TIM17EN
 # define S_RGB_LED_CLOCK_POWER_REG     STM32_RCC_APB2ENR
 # if defined(CONFIG_STM32_TIM17)

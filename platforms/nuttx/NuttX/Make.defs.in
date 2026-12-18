@@ -46,18 +46,10 @@ include $(TOPDIR)/tools/Config.mk
 
 # Include toolchain definitions based on architecture
 # This is required for NuttX 12.x which moved toolchain-specific flags to Toolchain.defs
-ifeq ($(CONFIG_ARCH_ARMV7M),y)
-  include $(TOPDIR)/arch/arm/src/armv7-m/Toolchain.defs
-else ifeq ($(CONFIG_ARCH_ARMV7A),y)
-  include $(TOPDIR)/arch/arm/src/armv7-a/Toolchain.defs
-else ifeq ($(CONFIG_ARCH_ARMV7R),y)
-  include $(TOPDIR)/arch/arm/src/armv7-r/Toolchain.defs
-else ifeq ($(CONFIG_ARCH_ARMV8M),y)
-  include $(TOPDIR)/arch/arm/src/armv8-m/Toolchain.defs
-else ifeq ($(CONFIG_ARCH_ARMV8R),y)
-  include $(TOPDIR)/arch/arm/src/armv8-r/Toolchain.defs
-else ifeq ($(CONFIG_ARCH_ARMV6M),y)
-  include $(TOPDIR)/arch/arm/src/armv6-m/Toolchain.defs
+ifeq ($(CONFIG_ARCH_ARM_M),y)
+  include $(TOPDIR)/arch/arm/src/arm_m/Toolchain.defs
+else ifeq ($(CONFIG_ARCH_ARM_A_R),y)
+  include $(TOPDIR)/arch/arm/src/arm_a_r/Toolchain.defs
 endif
 
 # Replace each space separated word in the string that contains "cygdrive"

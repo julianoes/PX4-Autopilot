@@ -106,7 +106,7 @@ static ssize_t progmem_dump_write(struct file *filep,
 static int     progmem_dump_ioctl(struct file *filep, int cmd,
 				  unsigned long arg);
 static int     progmem_dump_poll(struct file *filep,
-				 struct pollfd *fds, bool setup);
+				 struct pollfd_s *fds, bool setup);
 #ifndef CONFIG_DISABLE_PSEUDOFS_OPERATIONS
 static int     progmem_dump_unlink(struct inode *inode);
 #endif
@@ -444,7 +444,7 @@ static ssize_t progmem_dump_write(struct file *filep,
  * Name: progmem_dump_poll
  ****************************************************************************/
 
-static int progmem_dump_poll(struct file *filep, struct pollfd *fds,
+static int progmem_dump_poll(struct file *filep, struct pollfd_s *fds,
 			     bool setup)
 {
 	if (setup) {

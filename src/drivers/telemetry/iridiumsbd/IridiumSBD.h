@@ -257,7 +257,7 @@ private:
 	/*
 	 * Get the poll state
 	 */
-	pollevent_t poll_state(struct file *filp);
+	px4_pollevent_t poll_state(struct file *filp);
 
 	void publish_iridium_status();
 

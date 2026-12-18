@@ -46,46 +46,6 @@
 #include <chip.h>
 #include <stm32_gpio.h>
 
-// wrapper for stm32f7
-#ifdef CONFIG_STM32F7_SPI1
-#define CONFIG_STM32_SPI1
-#endif
-#ifdef CONFIG_STM32F7_SPI2
-#define CONFIG_STM32_SPI2
-#endif
-#ifdef CONFIG_STM32F7_SPI3
-#define CONFIG_STM32_SPI3
-#endif
-#ifdef CONFIG_STM32F7_SPI4
-#define CONFIG_STM32_SPI4
-#endif
-#ifdef CONFIG_STM32F7_SPI5
-#define CONFIG_STM32_SPI5
-#endif
-#ifdef CONFIG_STM32F7_SPI6
-#define CONFIG_STM32_SPI6
-#endif
-
-// wrapper for stm32h7
-#ifdef CONFIG_STM32H7_SPI1
-#define CONFIG_STM32_SPI1
-#endif
-#ifdef CONFIG_STM32H7_SPI2
-#define CONFIG_STM32_SPI2
-#endif
-#ifdef CONFIG_STM32H7_SPI3
-#define CONFIG_STM32_SPI3
-#endif
-#ifdef CONFIG_STM32H7_SPI4
-#define CONFIG_STM32_SPI4
-#endif
-#ifdef CONFIG_STM32H7_SPI5
-#define CONFIG_STM32_SPI5
-#endif
-#ifdef CONFIG_STM32H7_SPI6
-#define CONFIG_STM32_SPI6
-#endif
-
 static const px4_spi_bus_t *_spi_bus1;
 static const px4_spi_bus_t *_spi_bus2;
 static const px4_spi_bus_t *_spi_bus3;

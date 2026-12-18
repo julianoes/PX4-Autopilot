@@ -67,9 +67,8 @@
 #endif
 
 // stm32_tim_init() only knows the timers enabled in the board's NuttX defconfig
-#if CONFIG_UART_BITBANG_TIMER == 13 && ((defined(CONFIG_ARCH_CHIP_STM32H7) && !defined(CONFIG_STM32H7_TIM13)) || \
-					(defined(CONFIG_ARCH_CHIP_STM32F7) && !defined(CONFIG_STM32F7_TIM13)))
-# error "CONFIG_UART_BITBANG_TIMER is 13: enable TIM13 in the board's NuttX defconfig (CONFIG_STM32H7_TIM13=y or CONFIG_STM32F7_TIM13=y)"
+#if CONFIG_UART_BITBANG_TIMER == 13 && !defined(CONFIG_STM32_TIM13)
+# error "CONFIG_UART_BITBANG_TIMER is 13: enable TIM13 in the board's NuttX defconfig (CONFIG_STM32_TIM13=y)"
 #endif
 
 // Timer interrupt sources

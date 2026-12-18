@@ -36,6 +36,7 @@
 #include<stdio.h>
 #include<fcntl.h>
 #include<termios.h>
+#include <unistd.h>
 //#define SERIAL_TRACE
 
 int g_uart_df = -1;

@@ -192,7 +192,7 @@ CDev::close(file_t *filep)
 }
 
 int
-CDev::poll(file_t *filep, px4_pollfd_struct_t *fds, bool setup)
+CDev::poll(file_t *filep, px4_poll_waiter_t *fds, bool setup)
 {
 	PX4_DEBUG("CDev::Poll %s", setup ? "setup" : "teardown");
 	int ret = PX4_OK;
@@ -223,11 +223,11 @@ CDev::poll(file_t *filep, px4_pollfd_struct_t *fds, bool setup)
 			}
 
 			const uint8_t new_count = _max_pollwaiters > 0 ? _max_pollwaiters * 2 : 1;
-			px4_pollfd_struct_t **prev_pollset = _pollset;
+			px4_poll_waiter_t **prev_pollset = _pollset;
 
 			// malloc uses a semaphore, we need to call it enabled IRQ's
 			ATOMIC_PAUSE;
-			px4_pollfd_struct_t **new_pollset = new px4_pollfd_struct_t *[new_count];
+			px4_poll_waiter_t **new_pollset = new px4_poll_waiter_t *[new_count];
 
 			ATOMIC_RESUME;
 
@@ -239,8 +239,8 @@ CDev::poll(file_t *filep, px4_pollfd_struct_t *fds, bool setup)
 				}
 
 				if (_max_pollwaiters > 0) {
-					memset(new_pollset + _max_pollwaiters, 0, sizeof(px4_pollfd_struct_t *) * (new_count - _max_pollwaiters));
-					memcpy(new_pollset, _pollset, sizeof(px4_pollfd_struct_t *) * _max_pollwaiters);
+					memset(new_pollset + _max_pollwaiters, 0, sizeof(px4_poll_waiter_t *) * (new_count - _max_pollwaiters));
+					memcpy(new_pollset, _pollset, sizeof(px4_poll_waiter_t *) * _max_pollwaiters);
 				}
 
 				_pollset = new_pollset;
@@ -324,7 +324,7 @@ CDev::poll_notify(px4_pollevent_t events)
 }
 
 void
-CDev::poll_notify_one(px4_pollfd_struct_t *fds, px4_pollevent_t events)
+CDev::poll_notify_one(px4_poll_waiter_t *fds, px4_pollevent_t events)
 {
 	PX4_DEBUG("CDev::poll_notify_one");
 
@@ -349,7 +349,7 @@ CDev::poll_notify_one(px4_pollfd_struct_t *fds, px4_pollevent_t events)
 }
 
 int
-CDev::store_poll_waiter(px4_pollfd_struct_t *fds)
+CDev::store_poll_waiter(px4_poll_waiter_t *fds)
 {
 	// Look for a free slot.
 	PX4_DEBUG("CDev::store_poll_waiter");
@@ -368,7 +368,7 @@ CDev::store_poll_waiter(px4_pollfd_struct_t *fds)
 }
 
 int
-CDev::remove_poll_waiter(px4_pollfd_struct_t *fds)
+CDev::remove_poll_waiter(px4_poll_waiter_t *fds)
 {
 	PX4_DEBUG("CDev::remove_poll_waiter");
 

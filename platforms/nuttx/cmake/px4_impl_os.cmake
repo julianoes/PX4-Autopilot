@@ -81,6 +81,11 @@ function(px4_os_add_flags)
 		${PX4_SOURCE_DIR}/platforms/nuttx/NuttX/include
 	)
 
+	# STM32 drivers and headers shared by all families
+	if(CONFIG_ARCH_CHIP MATCHES "stm32")
+		include_directories(${NUTTX_DIR}/arch/${CONFIG_ARCH}/src/common/stm32)
+	endif()
+
 
 	set(cxx_flags)
 	list(APPEND cxx_flags

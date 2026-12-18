@@ -261,9 +261,12 @@ void print_load_buffer(char *buffer, int buffer_length, print_load_callback_f cb
 			print_state->blocked_count++;
 			break;
 
+#ifdef CONFIG_SIG_SIGSTOP_ACTION
+
 		case TSTATE_TASK_STOPPED:
 			// DO NOTHING
 			break;
+#endif
 
 		case NUM_TASK_STATES:
 			// DO NOTHING

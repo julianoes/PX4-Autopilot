@@ -36,10 +36,10 @@
 
 __BEGIN_DECLS
 
-#if defined(CONFIG_ARMV7M_DCACHE)
-#  define PX4_ARCH_DCACHE_ALIGNMENT ARMV7M_DCACHE_LINESIZE
-#  define px4_cache_aligned_data() aligned_data(ARMV7M_DCACHE_LINESIZE)
-#  define px4_cache_aligned_alloc(s) memalign(ARMV7M_DCACHE_LINESIZE,(s))
+#if defined(CONFIG_ARCH_DCACHE)
+#  define PX4_ARCH_DCACHE_ALIGNMENT ARCH_DCACHE_LINESIZE
+#  define px4_cache_aligned_data() aligned_data(ARCH_DCACHE_LINESIZE)
+#  define px4_cache_aligned_alloc(s) memalign(ARCH_DCACHE_LINESIZE,(s))
 #else
 #  define px4_cache_aligned_data()
 #  define px4_cache_aligned_alloc malloc

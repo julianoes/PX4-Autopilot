@@ -81,7 +81,7 @@ void watchdog_init_ex(int prescale, int reload)
 #if defined(CONFIG_STM32_JTAG_FULL_ENABLE) || \
     defined(CONFIG_STM32_JTAG_NOJNTRST_ENABLE) || \
     defined(CONFIG_STM32_JTAG_SW_ENABLE)
-	putreg32(getreg32(STM32_DBGMCU_CR) | DBGMCU_CR_IWDGSTOP, STM32_DBGMCU_CR);
+	putreg32(getreg32(STM32_DBGMCU_IWDG_FZ) | DBGMCU_IWDG_STOP, STM32_DBGMCU_IWDG_FZ);
 #endif
 
 	/* unlock */

@@ -8,6 +8,7 @@
 
 #include "hw_config.h"
 
+#include <stm32_flash.h>
 #include <stm32_pwr.h>
 #include <stm32_rtc.h>
 #include <stm32_rcc.h>
@@ -440,15 +441,15 @@ clock_deinit(void)
 
 void arch_flash_lock(void)
 {
-	stm32h7_flash_lock(STM32_FLASH_BANK1);
-	stm32h7_flash_lock(STM32_FLASH_BANK2);
+	stm32_flash_lock(STM32_FLASH_BANK1);
+	stm32_flash_lock(STM32_FLASH_BANK2);
 }
 
 void arch_flash_unlock(void)
 {
 	fc_reset();
-	stm32h7_flash_unlock(STM32_FLASH_BANK1);
-	stm32h7_flash_unlock(STM32_FLASH_BANK2);
+	stm32_flash_unlock(STM32_FLASH_BANK1);
+	stm32_flash_unlock(STM32_FLASH_BANK2);
 }
 
 ssize_t arch_flash_write(uintptr_t address, const void *buffer, size_t buflen)

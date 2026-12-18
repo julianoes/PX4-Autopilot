@@ -83,6 +83,7 @@ px4_add_module(
 	MAIN gps
 	COMPILE_FLAGS
 		-Wno-stringop-overflow # due to https://gcc.gnu.org/bugzilla/show_bug.cgi?id=91707
+		-Wno-sign-compare # devices/src/mtk.cpp compares strlen() with write(), flagged since NuttX wraps strlen()
 	SRCS
 		${SRCS}
 	MODULE_CONFIG

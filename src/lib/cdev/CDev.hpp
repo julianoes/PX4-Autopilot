@@ -159,7 +159,7 @@ public:
 	 *			it is being torn down.
 	 * @return		OK on success, or -errno otherwise.
 	 */
-	int	poll(file_t *filep, px4_pollfd_struct_t *fds, bool setup);
+	int	poll(file_t *filep, px4_poll_waiter_t *fds, bool setup);
 
 	/**
 	 * Get the device name.
@@ -206,7 +206,7 @@ protected:
 	 * @param fds		A poll waiter to notify.
 	 * @param events	The event(s) to send to the waiter.
 	 */
-	virtual void	poll_notify_one(px4_pollfd_struct_t *fds, px4_pollevent_t events);
+	virtual void	poll_notify_one(px4_poll_waiter_t *fds, px4_pollevent_t events);
 
 	/**
 	 * Notification of the first open.
@@ -282,7 +282,7 @@ protected:
 private:
 	const char	*_devname{nullptr};		/**< device node name */
 
-	px4_pollfd_struct_t	**_pollset{nullptr};
+	px4_poll_waiter_t	**_pollset{nullptr};
 
 	bool		_registered{false};		/**< true if device name was registered */
 
@@ -296,14 +296,14 @@ private:
 	 *
 	 * @return		OK, or -errno on error.
 	 */
-	inline int	store_poll_waiter(px4_pollfd_struct_t *fds);
+	inline int	store_poll_waiter(px4_poll_waiter_t *fds);
 
 	/**
 	 * Remove a poll waiter.
 	 *
 	 * @return		OK, or -errno on error.
 	 */
-	inline int	remove_poll_waiter(px4_pollfd_struct_t *fds);
+	inline int	remove_poll_waiter(px4_poll_waiter_t *fds);
 
 };
 

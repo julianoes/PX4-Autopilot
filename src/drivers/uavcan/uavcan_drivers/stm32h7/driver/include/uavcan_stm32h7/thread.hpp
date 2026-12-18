@@ -18,6 +18,7 @@
 # error "Unknown OS"
 #endif
 
+#include <pthread.h>
 #include <uavcan/uavcan.hpp>
 
 namespace uavcan_stm32h7

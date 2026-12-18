@@ -55,8 +55,12 @@
 #define  PX4_F_WRONLY O_WRONLY
 
 #include <poll.h>
+#include <nuttx/poll.h>
 
 typedef struct pollfd px4_pollfd_struct_t;
+
+// NuttX hands drivers its own copy of the pollfd with the callback to notify the waiter
+typedef struct pollfd_s px4_poll_waiter_t;
 typedef pollevent_t px4_pollevent_t;
 
 #if defined(__cplusplus)
@@ -103,6 +107,8 @@ typedef struct {
 	px4_sem_t   *sem;  	/* Pointer to semaphore used to post output event */
 	void   *priv;     	/* For use by drivers */
 } px4_pollfd_struct_t;
+
+typedef px4_pollfd_struct_t px4_poll_waiter_t;
 
 #ifndef POLLIN
 #define POLLIN       (0x01)

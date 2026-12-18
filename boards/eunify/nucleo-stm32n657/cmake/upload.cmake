@@ -31,11 +31,40 @@
 #
 ############################################################################
 
-# No bootloader yet: load the image into RAM with the on-board ST-LINK
 find_program(OPENOCD openocd)
+set(OPENOCD_COMMAND ${OPENOCD} -f ${CMAKE_CURRENT_LIST_DIR}/openocd.cfg)
 
-add_custom_target(upload
-	COMMAND ${OPENOCD} -f ${CMAKE_CURRENT_LIST_DIR}/openocd.cfg -c "ram_load ${PX4_BINARY_DIR}/${PX4_CONFIG}.bin 0x34000400"
+if("${PX4_BOARD_LABEL}" STREQUAL "bootloader")
+	set(RAM_ADDRESS 0x34180400)
+
+	# write the bootloader to the external flash with the on-board ST-LINK
+	add_custom_target(upload
+		COMMAND ${OPENOCD_COMMAND} -c "nor_write ${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin"
+		DEPENDS px4_bootloader_keep
+		USES_TERMINAL
+		VERBATIM
+	)
+
+else()
+	set(RAM_ADDRESS 0x34000400)
+
+	# upload with the bootloader, over the ST-LINK virtual COM port
+	if(fw_package)
+		add_custom_target(upload
+			COMMAND ${PYTHON_EXECUTABLE} ${PX4_SOURCE_DIR}/Tools/px4_uploader.py
+				--port "/dev/serial/by-id/*STLINK*"
+				--baud-flightstack 115200
+				${fw_package}
+			DEPENDS ${fw_package}
+			USES_TERMINAL
+			VERBATIM
+		)
+	endif()
+endif()
+
+# load the image into RAM with the on-board ST-LINK, the flash is not used
+add_custom_target(upload_ram
+	COMMAND ${OPENOCD_COMMAND} -c "ram_load ${PX4_BINARY_DIR}/${PX4_CONFIG}.bin ${RAM_ADDRESS}"
 	DEPENDS px4 ${PX4_BINARY_OUTPUT}
 	USES_TERMINAL
 	VERBATIM

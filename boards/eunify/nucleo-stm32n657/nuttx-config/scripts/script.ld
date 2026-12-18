@@ -31,9 +31,9 @@
  *
  ****************************************************************************/
 
-/* The STM32N657X0 has no internal flash.  In DEV boot mode, code is loaded
- * directly into SRAM by the ST-Link debugger at 0x34000400.  The first
- * 1 KiB of SRAM is reserved for the boot ROM header.
+/* The STM32N657X0 has no internal flash, the application runs from the AXISRAM.
+ * It is put there by the bootloader, or by the debugger in development boot mode.
+ * The first 1 KiB is reserved for a boot ROM header.
  */
 
 MEMORY

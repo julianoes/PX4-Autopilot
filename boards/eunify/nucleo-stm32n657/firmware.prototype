@@ -1,0 +1,13 @@
+{
+    "board_id": 6570,
+    "magic": "PX4FWv1",
+    "description": "Firmware for the Nucleo-N657X0-Q board",
+    "image": "",
+    "build_time": 0,
+    "summary": "NUCLEO-N657X0-Q",
+    "version": "0.1",
+    "image_size": 0,
+    "image_maxsize": 1568768,
+    "git_identity": "",
+    "board_revision": 0
+}

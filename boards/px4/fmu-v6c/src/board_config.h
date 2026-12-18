@@ -102,13 +102,13 @@
 /* Define GPIO pins used as ADC N.B. Channel numbers must match below  */
 
 #define PX4_ADC_GPIO  \
-	/* PC4  */  GPIO_ADC12_INP4,   \
-	/* PB1  */  GPIO_ADC12_INP5,   \
-	/* PC5  */  GPIO_ADC12_INP8,   \
-	/* PC0  */  GPIO_ADC123_INP10, \
-	/* PC1  */  GPIO_ADC123_INP11, \
-	/* PA2  */  GPIO_ADC12_INP14,  \
-	/* PA4  */  GPIO_ADC12_INP18   \
+	/* PC4  */  GPIO_ADC12_INP4_0,   \
+	/* PB1  */  GPIO_ADC12_INP5_0,   \
+	/* PC5  */  GPIO_ADC12_INP8_0,   \
+	/* PC0  */  GPIO_ADC123_INP10_0, \
+	/* PC1  */  GPIO_ADC123_INP11_0, \
+	/* PA2  */  GPIO_ADC12_INP14_0,  \
+	/* PA4  */  GPIO_ADC12_INP18_0   \
 
 /* Define Channel numbers must match above GPIO pin IN(n)*/
 #define ADC_BATTERY1_CURRENT_CHANNEL            /* PC4 */  ADC1_CH(4)
@@ -137,8 +137,8 @@
 #define BOARD_HAS_HW_VERSIONING
 
 #define GPIO_HW_VER_REV_DRIVE  /* PE12 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_SET|GPIO_PORTE|GPIO_PIN12)
-#define GPIO_HW_REV_SENSE      /* PC0 */  GPIO_ADC123_INP10
-#define GPIO_HW_VER_SENSE      /* PC1 */  GPIO_ADC123_INP11
+#define GPIO_HW_REV_SENSE      /* PC0 */  GPIO_ADC123_INP10_0
+#define GPIO_HW_VER_SENSE      /* PC1 */  GPIO_ADC123_INP11_0
 #define HW_INFO_INIT_PREFIX    "V6C"
 
 #define BOARD_NUM_SPI_CFG_HW_VERSIONS 5 // Rev 0, 10 and Mini Sensor sets
@@ -195,7 +195,7 @@
 #define GPIO_BUZZER_1           /* PPB0 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTB|GPIO_PIN0)
 
 #define GPIO_TONE_ALARM_IDLE    GPIO_BUZZER_1
-#define GPIO_TONE_ALARM         GPIO_TIM3_CH3OUT_1
+#define GPIO_TONE_ALARM         (GPIO_TIM3_CH3OUT_1 | GPIO_SPEED_50MHz)
 
 /* USB OTG FS
  *
@@ -210,7 +210,7 @@
 /* PWM input driver. Use FMU AUX5 pins attached to timer4 channel 3 */
 #define PWMIN_TIMER                       4
 #define PWMIN_TIMER_CHANNEL    /* T4C3 */ 3
-#define GPIO_PWM_IN            /* PD14 */ GPIO_TIM4_CH3IN_2
+#define GPIO_PWM_IN            /* PD14 */ (GPIO_TIM4_CH3IN_2 | GPIO_SPEED_50MHz)
 
 #define SDIO_SLOTNO                    0  /* Only one slot */
 #define SDIO_MINOR                     0

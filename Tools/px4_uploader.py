@@ -401,7 +401,8 @@ class Firmware:
         # Decompress image
         try:
             compressed = base64.b64decode(self.description["image"])
-            image_data = bytearray(zlib.decompress(compressed))
+            # empty if everything is in the external flash
+            image_data = bytearray(zlib.decompress(compressed) if compressed else b"")
         except (base64.binascii.Error, zlib.error) as e:
             raise FirmwareError(
                 f"Cannot decompress firmware image: {e}", details=str(self.path)
@@ -434,6 +435,10 @@ class Firmware:
             f"Loaded firmware: board_id={self.board_id}, "
             f"size={self.image_size} bytes ({self.usage_percent:.1f}%)"
         )
+
+        if not self.image and not self.extflash_image:
+            raise FirmwareError("Firmware contains no image", details=str(self.path))
+
         if self.extflash_image:
             logger.info(
                 f"Loaded extflash image: {len(self.extflash_image)} bytes"
@@ -442,7 +447,9 @@ class Firmware:
     @property
     def usage_percent(self) -> float:
         """Percentage of maximum flash used."""
-        return (self.image_size / self.image_maxsize) * 100.0
+        # without an internal flash, image_maxsize is the size of the external one
+        size = self.image_size if self.image else len(self.extflash_image)
+        return (size / self.image_maxsize) * 100.0
 
     def crc(self, padlen: int) -> int:
         """Calculate CRC32 of firmware image with padding.
@@ -1362,20 +1369,33 @@ class BootloaderProtocol:
         self._send_command(BootloaderCommand.EXTFLASH_ERASE, size_bytes)
         self._get_sync()
 
-        # Bootloader streams 1-byte progress (0..99) until done, then sends
-        # a final INSYNC/OK pair.
+        # Bootloader streams 1-byte progress (0..100) until done, then sends
+        # a final INSYNC/OK pair. INSYNC is also a valid percentage, but not
+        # one that follows 90%.
         last_pct = 0
         while True:
-            if last_pct < 90:
-                pct = self.transport.recv(1)[0]
-                if pct != last_pct:
-                    last_pct = pct
-                    if progress_callback:
-                        progress_callback(pct, 100)
-            elif self._try_sync():
+            pct = self.transport.recv(1)[0]
+
+            if last_pct >= 90 and pct == BootloaderResponse.INSYNC:
+                result = self.transport.recv(1)[0]
+                if result != BootloaderResponse.OK:
+                    raise ProtocolError(
+                        f"Extflash erase failed: 0x{result:02X}",
+                        port=self.transport.port_name,
+                        operation="erase_extflash",
+                    )
                 if progress_callback:
                     progress_callback(1.0, 1.0)
                 return
+
+            if pct != last_pct:
+                last_pct = pct
+                if progress_callback:
+                    progress_callback(pct, 100)
+
+    def get_extflash_size(self) -> int:
+        """Get the size of the external flash available to the firmware."""
+        return self._get_device_info(DeviceInfo.EXTFLASH_SIZE)
 
     def _program_multi_extflash(self, data: bytes) -> None:
         """Program a chunk of data to external flash."""
@@ -2315,7 +2335,7 @@ class Uploader:
             "firmware",
             board_id=firmware.board_id,
             board_revision=firmware.board_revision,
-            image_size=firmware.image_size,
+            image_size=firmware.image_size or len(firmware.extflash_image),
             usage_percent=firmware.usage_percent,
             bootloader_version=protocol.version,
         )
@@ -2347,6 +2367,14 @@ class Uploader:
                 f"larger than firmware config ({firmware.image_maxsize} bytes)"
             )
 
+        if firmware.extflash_image:
+            extflash_size = protocol.get_extflash_size()
+            if extflash_size < len(firmware.extflash_image):
+                raise FirmwareError(
+                    f"Firmware too large ({len(firmware.extflash_image)} bytes) "
+                    f"for external flash ({extflash_size} bytes)"
+                )
+
         # Print OTP/SN info
         self._print_board_info(protocol)
 
@@ -2369,6 +2397,13 @@ class Uploader:
             protocol.verify_extflash(
                 firmware, progress_callback=extflash_progress.update_verify
             )
+
+            # Chips without internal flash have everything in the external one
+            if not firmware.image:
+                protocol.reboot()
+                extflash_progress.finish()
+                return
+
             extflash_progress.finish()
             if not self.config.json_output:
                 print("\nInternal flash:")

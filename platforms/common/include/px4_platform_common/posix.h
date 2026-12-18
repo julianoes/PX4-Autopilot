@@ -48,10 +48,11 @@
 
 #include "sem.h"
 
-#define  PX4_F_RDONLY 1
-#define  PX4_F_WRONLY 2
-
 #ifdef __PX4_NUTTX
+
+// these are passed to the NuttX open(), so they have to match its flags
+#define  PX4_F_RDONLY O_RDONLY
+#define  PX4_F_WRONLY O_WRONLY
 
 #include <poll.h>
 
@@ -84,6 +85,9 @@ typedef pollevent_t px4_pollevent_t;
 
 #define px4_cache_aligned_data()
 #define px4_cache_aligned_alloc malloc
+
+#define  PX4_F_RDONLY 1
+#define  PX4_F_WRONLY 2
 
 __BEGIN_DECLS
 

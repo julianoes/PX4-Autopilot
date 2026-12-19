@@ -58,7 +58,9 @@
 #define HRT_TIMER              12
 #define HRT_TIMER_CHANNEL      1
 
-/* PWM: TIM1 CH1-4 on the Arduino pins A0, A1, A2 and A5 */
+/* PWM: TIM1 CH1-4 on PE9 (D3), PE11 (D7), PE13 and PE14 (CN15 pins 28 and 26).
+ * The TIM1 pins PA8-10 and PG15 can not be used, they are behind the ADC
+ * amplifiers of A0, A1, A2 and A5. */
 
 #define DIRECT_PWM_OUTPUT_CHANNELS 4
 #define BOARD_NUM_IO_TIMERS        1

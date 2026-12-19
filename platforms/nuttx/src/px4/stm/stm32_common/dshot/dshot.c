@@ -57,6 +57,17 @@
 #define DSHOT_NUMBER_OF_NIBBLES     3u
 #define MAX_NUM_CHANNELS_PER_TIMER  4u // CCR1-CCR4
 
+#if defined(CONFIG_STM32_HAVE_IP_DMA_GPDMA)
+
+// The GPDMA takes the request at setup instead of at allocation, the request is the DMA map
+//
+// Read the memory through port 1 and write the timer through port 0, that is faster than using one
+// port for both. The 4 writes have to finish within one bit, or the last channel misses it.
+#define DSHOT_DMA_TR1 (GPDMA_CXTR1_SDW_LOG2_WORD | GPDMA_CXTR1_SINC | GPDMA_CXTR1_SAP | GPDMA_CXTR1_DDW_LOG2_WORD)
+#define DSHOT_BIDIRECTIONAL_DMA_TR1 (GPDMA_CXTR1_SDW_LOG2_HW | GPDMA_CXTR1_DDW_LOG2_HW | GPDMA_CXTR1_DINC)
+
+#else
+
 // DMA stream configuration registers
 #define DSHOT_DMA_SCR (DMA_SCR_PRIHI | DMA_SCR_MSIZE_32BITS | DMA_SCR_PSIZE_32BITS | DMA_SCR_MINC | \
 		       DMA_SCR_DIR_M2P | DMA_SCR_TCIE | DMA_SCR_TEIE | DMA_SCR_DMEIE)
@@ -64,6 +75,8 @@
 // 16-bit because not all of the General Purpose Timers support 32-bit
 #define DSHOT_BIDIRECTIONAL_DMA_SCR (DMA_SCR_PRIHI | DMA_SCR_MSIZE_16BITS | DMA_SCR_PSIZE_16BITS | DMA_SCR_MINC | \
 				     DMA_SCR_DIR_P2M | DMA_SCR_TCIE | DMA_SCR_TEIE | DMA_SCR_DMEIE)
+
+#endif // CONFIG_STM32_HAVE_IP_DMA_GPDMA
 
 #if defined(CONFIG_ARCH_DCACHE)
 #  define DMA_BUFFER_MASK    (ARCH_DCACHE_LINESIZE - 1)
@@ -185,6 +198,60 @@ static perf_counter_t capture_complete_perf = NULL;
 static perf_counter_t burst_perf = NULL;
 static perf_counter_t capture_window_perf = NULL;
 
+static DMA_HANDLE allocate_burst_dma(uint32_t dma_map)
+{
+#if defined(CONFIG_STM32_HAVE_IP_DMA_GPDMA)
+	return stm32_dmachannel(GPDMA_TTYPE_M2P);
+#else
+	return stm32_dmachannel(dma_map);
+#endif
+}
+
+static DMA_HANDLE allocate_capture_dma(uint32_t dma_map)
+{
+#if defined(CONFIG_STM32_HAVE_IP_DMA_GPDMA)
+	return stm32_dmachannel(GPDMA_TTYPE_P2M);
+#else
+	return stm32_dmachannel(dma_map);
+#endif
+}
+
+static void setup_burst_dma(DMA_HANDLE handle, uint32_t dma_map, uint32_t periph_addr, uint32_t *buffer, size_t count)
+{
+#if defined(CONFIG_STM32_HAVE_IP_DMA_GPDMA)
+	struct stm32_gpdma_cfg_s cfg = {
+		.src_addr = (uint32_t)buffer,
+		.dest_addr = periph_addr,
+		.tr1 = DSHOT_DMA_TR1,
+		.request = GPDMA_CXTR2_REQSEL(dma_map) | GPDMA_CXTR2_DREQ,
+		.ntransfers = count * sizeof(buffer[0]), // in bytes
+		.priority = GPDMACFG_PRIO_H,
+		.mode = 0,
+	};
+	stm32_dmasetup(handle, &cfg);
+#else
+	px4_stm32_dmasetup(handle, periph_addr, (uint32_t)buffer, count, DSHOT_DMA_SCR);
+#endif
+}
+
+static void setup_capture_dma(DMA_HANDLE handle, uint32_t dma_map, uint32_t periph_addr, uint16_t *buffer, size_t count)
+{
+#if defined(CONFIG_STM32_HAVE_IP_DMA_GPDMA)
+	struct stm32_gpdma_cfg_s cfg = {
+		.src_addr = periph_addr,
+		.dest_addr = (uint32_t)buffer,
+		.tr1 = DSHOT_BIDIRECTIONAL_DMA_TR1,
+		.request = GPDMA_CXTR2_REQSEL(dma_map),
+		.ntransfers = count * sizeof(buffer[0]), // in bytes
+		.priority = GPDMACFG_PRIO_H,
+		.mode = 0,
+	};
+	stm32_dmasetup(handle, &cfg);
+#else
+	px4_stm32_dmasetup(handle, periph_addr, (uint32_t)buffer, count, DSHOT_BIDIRECTIONAL_DMA_SCR);
+#endif
+}
+
 static void init_timer_config(uint32_t channel_mask)
 {
 	// Mark timers in use, channels in use, and timers for bdshot
@@ -233,7 +300,7 @@ static void init_timers_dma_up(void)
 		}
 
 		// Attempt to allocate DMA for Burst
-		timer_configs[timer_index].dma_handle = stm32_dmachannel(io_timers[timer_index].dshot.dma_map_up);
+		timer_configs[timer_index].dma_handle = allocate_burst_dma(io_timers[timer_index].dshot.dma_map_up);
 
 		if (timer_configs[timer_index].dma_handle == NULL) {
 			PX4_WARN("Failed to allocate Timer %u DMA UP", timer_index);
@@ -405,7 +472,7 @@ static void dshot_start_timer_burst(uint8_t timer_index)
 		}
 
 		// Allocate DMA
-		timer->dma_handle = stm32_dmachannel(io_timers[timer_index].dshot.dma_map_up);
+		timer->dma_handle = allocate_burst_dma(io_timers[timer_index].dshot.dma_map_up);
 
 		if (timer->dma_handle == NULL) {
 			PX4_WARN("DMA allocation for timer %u failed", timer_index);
@@ -419,11 +486,11 @@ static void dshot_start_timer_burst(uint8_t timer_index)
 			(uintptr_t)dshot_output_buffer[timer_index] +
 			DSHOT_OUTPUT_BUFFER_SIZE(channel_count));
 
-	px4_stm32_dmasetup(timer->dma_handle,
-			   io_timers[timer_index].base + STM32_GTIM_DMAR_OFFSET,
-			   (uint32_t)(dshot_output_buffer[timer_index]),
-			   channel_count * CHANNEL_OUTPUT_BUFF_SIZE,
-			   DSHOT_DMA_SCR);
+	setup_burst_dma(timer->dma_handle,
+			io_timers[timer_index].dshot.dma_map_up,
+			io_timers[timer_index].base + STM32_GTIM_DMAR_OFFSET,
+			dshot_output_buffer[timer_index],
+			channel_count * CHANNEL_OUTPUT_BUFF_SIZE);
 
 	// Clean UDE flag before DMA is started
 	io_timer_update_dma_req(timer_index, false);
@@ -564,7 +631,7 @@ void dma_burst_finished_callback(DMA_HANDLE handle, uint8_t status, void *arg)
 
 	// Allocate DMA for currently selected capture_channel
 	uint8_t capture_channel = timer_configs[timer_index].capture_channel;
-	timer_configs[timer_index].dma_handle = stm32_dmachannel(io_timers[timer_index].dshot.dma_map_ch[capture_channel]);
+	timer_configs[timer_index].dma_handle = allocate_capture_dma(io_timers[timer_index].dshot.dma_map_ch[capture_channel]);
 
 	// If DMA handler is invalid, skip capture
 	if (timer->dma_handle == NULL) {
@@ -589,11 +656,11 @@ void dma_burst_finished_callback(DMA_HANDLE handle, uint8_t status, void *arg)
 	uint32_t periph_addr = io_timers[timer_index].base + STM32_GTIM_CCR1_OFFSET + (4 * capture_channel);
 
 	// Setup DMA for this channel
-	px4_stm32_dmasetup(timer_configs[timer_index].dma_handle,
-			   periph_addr,
-			   (uint32_t) dshot_capture_buffer[timer_index][capture_channel],
-			   CHANNEL_CAPTURE_BUFF_SIZE,
-			   DSHOT_BIDIRECTIONAL_DMA_SCR);
+	setup_capture_dma(timer_configs[timer_index].dma_handle,
+			  io_timers[timer_index].dshot.dma_map_ch[capture_channel],
+			  periph_addr,
+			  dshot_capture_buffer[timer_index][capture_channel],
+			  CHANNEL_CAPTURE_BUFF_SIZE);
 
 	// NOTE: we can't use DMA callback since GCR encoding creates a variable length pulse train. Instead
 	// we use an hrt callback to schedule the processing of the received and DMAd eRPM frames.

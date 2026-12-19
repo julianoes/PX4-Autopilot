@@ -159,6 +159,13 @@ static int io_timer_handler7(int irq, void *context, void *arg);
 /* The transfer is done to 4 registers starting from TIMx_CR1 + TIMx_DCR.DBA  */
 #define TIM_DMABURSTLENGTH_4TRANSFERS   0x00000300U
 
+/* The V3 timers also select the DMA burst source (TIMx_DCR.DBSS), 1 is the update event */
+#if defined(CONFIG_STM32_HAVE_IP_TIMERS_V3)
+#define TIM_DMABURSTSOURCE_UPDATE       0x00010000U
+#else
+#define TIM_DMABURSTSOURCE_UPDATE       0x00000000U
+#endif
+
 //                                                                NotUsed   PWMOut  PWMIn Capture OneShot Trigger Dshot LED PPS Other
 io_timer_channel_allocation_t channel_allocations[IOTimerChanModeSize] = { UINT16_MAX,   0,  0,  0, 0, 0, 0, 0, 0, 0 };
 
@@ -643,7 +650,7 @@ int io_timer_set_dshot_burst_mode(uint8_t timer, unsigned dshot_pwm_freq, uint8_
 		case 3: start_ccr_register = TIM_DMABASE_CCR4; break;
 		}
 
-		rDCR(timer)  = start_ccr_register | tim_dma_burst_length;
+		rDCR(timer)  = start_ccr_register | tim_dma_burst_length | TIM_DMABURSTSOURCE_UPDATE;
 	}
 
 	return ret_val;

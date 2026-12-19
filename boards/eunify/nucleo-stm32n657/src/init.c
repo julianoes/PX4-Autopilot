@@ -48,6 +48,7 @@
 #include <drivers/drv_board_led.h>
 #include <parameters/param.h>
 #include <px4_platform_common/init.h>
+#include <px4_arch/io_timer.h>
 
 __BEGIN_DECLS
 extern void led_init(void);
@@ -62,9 +63,25 @@ __EXPORT void board_peripheral_reset(int ms)
 {
 }
 
+/* Called before a reset (status >= 0), and on boot (status < 0) */
+__EXPORT void board_on_reset(int status)
+{
+	for (int i = 0; i < DIRECT_PWM_OUTPUT_CHANNELS; ++i) {
+		px4_arch_configgpio(io_timer_channel_get_gpio_output(i));
+	}
+
+	/* Hold the outputs low for long enough that the ESCs disarm, so that the
+	 * reset cannot spin up the motors */
+	if (status >= 0) {
+		up_mdelay(100);
+	}
+}
+
 /* Called early in the initialization, before any devices have been initialized */
 __EXPORT void stm32_board_initialize(void)
 {
+	board_on_reset(-1);
+
 	led_init();
 }
 

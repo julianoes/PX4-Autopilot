@@ -54,11 +54,13 @@ else()
 		init.c
 		led.c
 		spi.cpp
+		timer_config.cpp
 		usb.c
 	)
 
 	target_link_libraries(drivers_board
 		PRIVATE
+			arch_io_pins
 			arch_spi
 			drivers__led # drv_led_start
 			nuttx_arch

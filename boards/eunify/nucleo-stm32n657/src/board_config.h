@@ -58,6 +58,11 @@
 #define HRT_TIMER              12
 #define HRT_TIMER_CHANNEL      1
 
+/* PWM: TIM1 CH1-4 on the Arduino pins A0, A1, A2 and A5 */
+
+#define DIRECT_PWM_OUTPUT_CHANNELS 4
+#define BOARD_NUM_IO_TIMERS        1
+
 #define BOARD_ENABLE_CONSOLE_BUFFER
 
 __BEGIN_DECLS

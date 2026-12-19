@@ -72,7 +72,7 @@ struct mtd_dev_s *board_extf_mtd_initialize(void)
 		.cs_override = STM32_XSPI_CS_DISABLED,
 		.devsize     = 25, /* 2^(25 + 1) bytes */
 		.csht        = 2,
-		.prescaler   = 3,
+		.prescaler   = 15, /* HCLK / 16 = 12.5 MHz */
 		.fthres      = 4,
 		.req2ack     = 1,
 	};

@@ -48,13 +48,16 @@
 
 /* HSE 48 MHz
  *   PLL1 = HSE / 3 * 50 = 800 MHz
- *     IC1  /4  = 200 MHz  -> CPU clock (CPUSW)
- *     IC2  /8  = 100 MHz  \
- *     IC6  /12 = 66.7 MHz  > SYSCLK components (SYSSW IC2_IC6_IC11)
- *     IC11 /8  = 100 MHz  /
- *   HPRE /2   = 50 MHz   -> HCLK
- *   PPREx /1  = 50 MHz   -> PCLK1/2/4/5
- *   TIMPRE /1 = 100 MHz  -> timer kernel clock
+ *     IC1  /2  = 400 MHz  -> CPU clock (CPUSW)
+ *     IC2  /2  = 400 MHz  \
+ *     IC6  /3  = 267 MHz   > SYSCLK components (SYSSW IC2_IC6_IC11)
+ *     IC11 /2  = 400 MHz  /
+ *   HPRE /2   = 200 MHz  -> HCLK
+ *   PPREx /1  = 200 MHz  -> PCLK1/2/4/5
+ *   TIMPRE /2 = 200 MHz  -> timer kernel clock
+ *
+ * The GPDMA runs on HCLK. With a slow one it can not keep up with DShot600
+ * on 4 channels next to SPI transfers.
  *
  * Works with VOS low, no VDDCORE overdrive required.
  */
@@ -69,20 +72,20 @@
 #define STM32_PLL1_FREQUENCY    800000000ul
 
 #define STM32_IC1_SRC           RCC_ICCFGR_SEL_PLL1
-#define STM32_IC1_DIV           4
+#define STM32_IC1_DIV           2
 #define STM32_IC2_SRC           RCC_ICCFGR_SEL_PLL1
-#define STM32_IC2_DIV           8
+#define STM32_IC2_DIV           2
 #define STM32_IC6_SRC           RCC_ICCFGR_SEL_PLL1
-#define STM32_IC6_DIV           12
+#define STM32_IC6_DIV           3
 #define STM32_IC11_SRC          RCC_ICCFGR_SEL_PLL1
-#define STM32_IC11_DIV          8
+#define STM32_IC11_DIV          2
 
 #define STM32_CPUCLK_FREQUENCY  (STM32_PLL1_FREQUENCY / STM32_IC1_DIV)
 #define STM32_SYSCLK_FREQUENCY  (STM32_PLL1_FREQUENCY / STM32_IC2_DIV)
 #define STM32_RCC_CFGR2_HPRE    RCC_CFGR2_HPRE_SYSCLKd2
-#define STM32_RCC_CFGR2_TIMPRE  RCC_CFGR2_TIMPRE_SYSCLK
+#define STM32_RCC_CFGR2_TIMPRE  RCC_CFGR2_TIMPRE_SYSCLKd2
 #define STM32_HCLK_FREQUENCY    (STM32_SYSCLK_FREQUENCY / 2)
-#define STM32_TIMCLK_FREQUENCY  STM32_SYSCLK_FREQUENCY
+#define STM32_TIMCLK_FREQUENCY  (STM32_SYSCLK_FREQUENCY / 2)
 
 #define STM32_PCLK1_FREQUENCY   STM32_HCLK_FREQUENCY
 #define STM32_PCLK2_FREQUENCY   STM32_HCLK_FREQUENCY

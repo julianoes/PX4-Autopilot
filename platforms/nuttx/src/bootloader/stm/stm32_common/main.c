@@ -351,7 +351,10 @@ board_deinit(void)
 #if INTERFACE_USART
 #endif
 
-#if INTERFACE_USB
+#if INTERFACE_USB && defined(CONFIG_ARCH_CHIP_STM32N6)
+	/* disconnect from the host, the app releases the resets again */
+	putreg32(RCC_AHB5RSTR_OTG1RST | RCC_AHB5RSTR_OTGPHY1RST, STM32_RCC_AHB5RSTSR);
+#elif INTERFACE_USB
 	px4_arch_configgpio(MK_GPIO_INPUT(GPIO_OTGFS_VBUS));
 	putreg32(RCC_AHB1RSTR_OTGFSRST, STM32_RCC_AHB1RSTR);
 #endif

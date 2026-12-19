@@ -2123,10 +2123,13 @@ class Uploader:
         # re-discover whatever CDC node comes back. Reopening the original path
         # is wrong for USB — the by-id name changes with the product string.
         ports_before = _present_ports() or set()
+        names_before = {_by_id_name(port) for port in ports_before}
         if not self._reboot_flightstack_to_bootloader(transport, protocol):
             return False
 
-        return self._identify_after_reboot(transport, protocol, ports_before)
+        return self._identify_after_reboot(
+            transport, protocol, ports_before, names_before
+        )
 
     def _reboot_flightstack_to_bootloader(
         self, transport: SerialTransport, protocol: BootloaderProtocol
@@ -2193,7 +2196,7 @@ class Uploader:
         return sent
 
     def _candidate_ports_after_reboot(
-        self, previous_port: str, ports_before: set
+        self, previous_port: str, ports_before: set, names_before: set
     ) -> list[str]:
         """Ports to try after a reboot-to-bootloader re-enumeration.
 
@@ -2207,6 +2210,10 @@ class Uploader:
         IS the bootloader, so it stays as a fallback rather than being
         excluded. Nodes naming the same device (a by-id symlink and its
         target) are collapsed.
+
+        Any other node that already had the same name before the reboot is a
+        different device and left out: probing it costs a sync timeout, or finds
+        the bootloader of another board.
         """
         if self.config.port:
             ports = self.port_detector.expand_patterns(self.config.port.split(","))
@@ -2219,6 +2226,12 @@ class Uploader:
         for port in sorted(appeared):
             if os.path.realpath(port) not in known:
                 ports.append(_by_id_name(port))
+
+        ports = [
+            port
+            for port in ports
+            if port == previous_port or _by_id_name(port) not in names_before
+        ]
 
         def rank(port: str) -> int:
             if port in appeared or os.path.realpath(port) in appeared:
@@ -2243,6 +2256,7 @@ class Uploader:
         transport: SerialTransport,
         protocol: BootloaderProtocol,
         ports_before: set,
+        names_before: set,
     ) -> bool:
         """Wait for USB re-enumeration, then identify the bootloader on the new node."""
         previous_port = transport.port_name
@@ -2251,7 +2265,7 @@ class Uploader:
 
         while time.monotonic() < deadline:
             candidates = self._candidate_ports_after_reboot(
-                previous_port, ports_before
+                previous_port, ports_before, names_before
             )
             for port in candidates:
                 try:

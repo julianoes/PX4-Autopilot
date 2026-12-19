@@ -35,6 +35,7 @@ if("${PX4_BOARD_LABEL}" STREQUAL "bootloader")
 	add_compile_definitions(BOOTLOADER)
 	add_library(drivers_board
 		bootloader_main.c
+		usb.c
 	)
 
 	target_link_libraries(drivers_board
@@ -53,6 +54,7 @@ else()
 		init.c
 		led.c
 		spi.cpp
+		usb.c
 	)
 
 	target_link_libraries(drivers_board

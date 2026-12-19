@@ -61,6 +61,7 @@
 
 #define STM32_BOARD_USEHSE
 #define STM32_HSE_FREQUENCY     48000000ul
+#define STM32_HSE_DIV2          /* hse_div2_osc_ck = HSE / 2 (USB PHY) */
 
 #define STM32_PLL1_SRC          RCC_PLL1CFGR1_SEL_HSE
 #define STM32_PLL1_M            3
@@ -222,5 +223,10 @@ void stm32_board_initialize(void);
 
 #define STM32_RCC_CCIPR6_XSPI2SEL RCC_CCIPR6_XSPI2SEL_HCLK
 #define STM32_XSPI2_FREQUENCY     STM32_HCLK_FREQUENCY
+
+/* USB1 OTG HS on the user USB Type-C connector, the embedded PHY gets HSE / 2 */
+
+#define STM32_RCC_CCIPR6_OTGPHY1SEL RCC_CCIPR6_OTGPHY1SEL_HSE_DIV_2_OSC
+#define STM32_OTGPHY1_FREQUENCY     (STM32_HSE_FREQUENCY / 2)
 
 #endif /* __BOARDS_EUNIFY_NUCLEO_STM32N657_INCLUDE_BOARD_H */

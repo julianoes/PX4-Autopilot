@@ -46,12 +46,15 @@
 #include "board_config.h"
 
 #include <drivers/drv_board_led.h>
+#include <parameters/param.h>
 #include <px4_platform_common/init.h>
 
 __BEGIN_DECLS
 extern void led_init(void);
 extern void led_on(int led);
 extern void led_off(int led);
+extern int cdcacm_autostart_main(int argc, char *argv[]);
+extern int mavlink_main(int argc, char *argv[]);
 __END_DECLS
 
 /* No switchable peripheral power on this board */
@@ -74,6 +77,19 @@ __EXPORT void board_late_initialize(void)
 		syslog(LOG_ERR, "[boot] platform init failed\n");
 		led_on(LED_RED);
 	}
+
+	/* There is no startup script to do this from. Auto-detect the protocol: it
+	 * also handles the reboot command for an upload, which MAVLink leaves to
+	 * commander, and that is not part of this build. */
+	const int32_t usb_auto_detect = 1;
+	param_set_default_value(param_find("SYS_USB_AUTO"), &usb_auto_detect);
+
+	char *cdcacm_argv[] = {"cdcacm_autostart", "start", NULL};
+	cdcacm_autostart_main(2, cdcacm_argv);
+
+	/* MAVLink holds back the parameters until it knows this */
+	char *mavlink_argv[] = {"mavlink", "boot_complete", NULL};
+	mavlink_main(2, mavlink_argv);
 
 	drv_led_start();
 	led_off(LED_BLUE);

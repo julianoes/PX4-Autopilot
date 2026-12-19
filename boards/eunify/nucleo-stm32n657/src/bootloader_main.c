@@ -47,6 +47,7 @@
 #include "bl.h"
 
 extern void sys_tick_handler(void);
+extern int sercon_main(int c, char **argv);
 
 void stm32_board_initialize(void)
 {
@@ -54,6 +55,7 @@ void stm32_board_initialize(void)
 
 void board_late_initialize(void)
 {
+	sercon_main(0, NULL);
 }
 
 void board_timerhook(void)

@@ -40,6 +40,7 @@
 #pragma once
 
 /* Boot device selection list */
+#define USB0_DEV                       0x01
 #define SERIAL0_DEV                    0x02
 
 /* The application runs from RAM, see nuttx-config/scripts/script.ld */
@@ -56,7 +57,9 @@
 #define EXTF_SIZE                      0x17f000
 
 #define BOOTLOADER_DELAY               5000
-#define INTERFACE_USB                  0
+#define INTERFACE_USB                  1
+#define INTERFACE_USB_CONFIG           "/dev/ttyACM0"
+#define BOARD_USB_VBUS_SENSE_DISABLED  1
 #define INTERFACE_USART                1
 #define INTERFACE_USART_CONFIG         "/dev/ttyS0,115200"
 #define BOARD_TYPE                     6570
@@ -70,11 +73,11 @@
 
 #define SERIAL_BREAK_DETECT_DISABLED   1
 
-/* There is no USB to detect a host with, so always wait for one */
+/* VBUS is not connected to a GPIO, so always wait for a host */
 #define BOARD_BOOTLOADER_WAIT_FOR_HOST 1
 
 #define ARCH_SN_MAX_LENGTH             12
 #define APP_RESERVATION_SIZE           0
 #define USB_DATA_ALIGN
-#define BOOT_DEVICES_SELECTION         SERIAL0_DEV
-#define BOOT_DEVICES_FILTER_ONUSB      SERIAL0_DEV
+#define BOOT_DEVICES_SELECTION         (USB0_DEV | SERIAL0_DEV)
+#define BOOT_DEVICES_FILTER_ONUSB      (USB0_DEV | SERIAL0_DEV)

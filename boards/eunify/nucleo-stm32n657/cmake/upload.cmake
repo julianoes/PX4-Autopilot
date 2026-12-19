@@ -38,7 +38,7 @@ if("${PX4_BOARD_LABEL}" STREQUAL "bootloader")
 	set(RAM_ADDRESS 0x34180400)
 
 	# write the bootloader to the external flash with the on-board ST-LINK
-	add_custom_target(upload
+	add_custom_target(upload_stlink
 		COMMAND ${OPENOCD_COMMAND} -c "nor_write ${PX4_BOARD_DIR}/extras/${PX4_BOARD}_bootloader.bin"
 		DEPENDS px4_bootloader_keep
 		USES_TERMINAL
@@ -48,9 +48,9 @@ if("${PX4_BOARD_LABEL}" STREQUAL "bootloader")
 else()
 	set(RAM_ADDRESS 0x34000400)
 
-	# upload with the bootloader, over the ST-LINK virtual COM port
+	# like upload, but over the ST-LINK virtual COM port instead of USB
 	if(fw_package)
-		add_custom_target(upload
+		add_custom_target(upload_vcp
 			COMMAND ${PYTHON_EXECUTABLE} ${PX4_SOURCE_DIR}/Tools/px4_uploader.py
 				--port "/dev/serial/by-id/*STLINK*"
 				--baud-flightstack 115200

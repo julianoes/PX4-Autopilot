@@ -166,10 +166,12 @@
 
 /* I2C GPIOs ****************************************************************/
 
-/* I2C1: Arduino D15/D14 (PH9 SCL, PC1 SDA), kernel clock from the HSI */
+/* I2C1: Arduino D15/D14 (PH9 SCL, PC1 SDA), kernel clock from the HSI
+ * Slow edges: faster ones couple into the SPI5 clock on the same connector.
+ */
 
-#define GPIO_I2C1_SCL     (GPIO_I2C1_SCL_2 | GPIO_SPEED_50MHZ)
-#define GPIO_I2C1_SDA     (GPIO_I2C1_SDA_1 | GPIO_SPEED_50MHZ)
+#define GPIO_I2C1_SCL     (GPIO_I2C1_SCL_2 | GPIO_SPEED_2MHZ)
+#define GPIO_I2C1_SDA     (GPIO_I2C1_SDA_1 | GPIO_SPEED_2MHZ)
 
 #define STM32_RCC_CCIPR4_I2C1SEL RCC_CCIPR4_I2C1SEL_HSI
 #define STM32_I2C1_FREQUENCY     STM32_HSI_FREQUENCY

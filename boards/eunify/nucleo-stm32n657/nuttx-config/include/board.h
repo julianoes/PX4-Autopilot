@@ -135,11 +135,13 @@
 /* GPIO port E (USART1 TX/RX on PE5/PE6) is on the VddIO2 and VddIO3
  * domains; both are wired to the board's 1.8 V rail.  This mask is
  * applied to PWR_SVMCR3 early in boot to mark the supplies valid and
- * select their 1.8 V range.
+ * select their 1.8 V range.  VDDA18ADC is powered too, without ASV the
+ * ADCs convert to 0.
  */
 
 #define BOARD_PWR_VDDIO  (PWR_SVMCR3_VDDIO2SV    | PWR_SVMCR3_VDDIO3SV | \
-                          PWR_SVMCR3_VDDIO2VRSEL | PWR_SVMCR3_VDDIO3VRSEL)
+                          PWR_SVMCR3_VDDIO2VRSEL | PWR_SVMCR3_VDDIO3VRSEL | \
+                          PWR_SVMCR3_ASV)
 
 /* The Arduino I2C pins (D15 PH9, D14 PC1) are on the VddIO4 domain */
 

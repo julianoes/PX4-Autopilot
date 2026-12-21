@@ -65,6 +65,27 @@
 #define DIRECT_PWM_OUTPUT_CHANNELS 4
 #define BOARD_NUM_IO_TIMERS        1
 
+/* ADC: A0 (PA8) and A1 (PA9) on CN4 go through the amplifiers of the board,
+ * which scale 3.3 V down to the 1.8 V range of the ADC. Channel 17 of ADC1
+ * is the internal voltage reference. */
+
+#define ADC1_CH(n)                  (n)
+
+#define PX4_ADC_GPIO \
+	/* PA8 */ (GPIO_ANALOG|GPIO_PORTA|GPIO_PIN8), \
+	/* PA9 */ (GPIO_ANALOG|GPIO_PORTA|GPIO_PIN9)
+
+#define ADC_A0_CHANNEL              /* PA8 */ ADC1_CH(5)
+#define ADC_A1_CHANNEL              /* PA9 */ ADC1_CH(10)
+#define ADC_VREFINT_CHANNEL                   ADC1_CH(17)
+
+#define ADC_CHANNELS \
+	((1 << ADC_A0_CHANNEL) | \
+	 (1 << ADC_A1_CHANNEL) | \
+	 (1 << ADC_VREFINT_CHANNEL))
+
+#define BOARD_ADC_POS_REF_V         (1.8f)
+
 #define BOARD_ENABLE_CONSOLE_BUFFER
 
 __BEGIN_DECLS

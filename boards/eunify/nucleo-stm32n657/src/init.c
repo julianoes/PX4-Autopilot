@@ -82,6 +82,12 @@ __EXPORT void stm32_board_initialize(void)
 {
 	board_on_reset(-1);
 
+	const uint32_t adc_gpios[] = { PX4_ADC_GPIO };
+
+	for (unsigned i = 0; i < sizeof(adc_gpios) / sizeof(adc_gpios[0]); ++i) {
+		px4_arch_configgpio(adc_gpios[i]);
+	}
+
 	led_init();
 }
 
